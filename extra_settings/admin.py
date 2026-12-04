@@ -98,7 +98,7 @@ class SettingAdmin(admin.ModelAdmin):
     def get_changelist_form(self, request, **kwargs):
         return SettingForm
 
-    def get_form(self, request, obj=None, **kwargs):
+    def get_form(self, request, obj=None, change=False, **kwargs):
         overridden = models.JSONField in self.formfield_overrides
         if apps.is_installed("django_json_widget") and not overridden:
             from django_json_widget.widgets import JSONEditorWidget
@@ -108,7 +108,7 @@ class SettingAdmin(admin.ModelAdmin):
                 **(self.form._meta.widgets or {}),
             }
             kwargs.setdefault("widgets", widgets)
-        return super().get_form(request, obj, **kwargs)
+        return super().get_form(request, obj, change, **kwargs)
 
     def get_fieldsets(self, request, obj=None):
         if obj:

@@ -18,6 +18,11 @@ class MockSuperUser:
         return True
 
 
+class MockViewOnlyUser:
+    def has_perm(self, perm):
+        return perm != "extra_settings.change_setting"
+
+
 request = MockRequest()
 request.user = MockSuperUser()
 
@@ -91,6 +96,15 @@ class ExtraSettingsAdminTestCase(TestCase):
                 form = ma.get_form(request, obj, change=True)(instance=obj)
                 self.assertIsInstance(form.fields["name"].widget, forms.Textarea)
                 self.assertIsInstance(form.fields["value_json"].widget, forms.Textarea)
+
+    def test_change_form_json_widget_without_change_permission(self):
+        view_only_request = MockRequest()
+        view_only_request.user = MockViewOnlyUser()
+        ma = SettingAdmin(model=Setting, admin_site=AdminSite())
+        obj = self._json_setting_obj
+        with self.modify_settings(INSTALLED_APPS={"append": "django_json_widget"}):
+            form_class = ma.get_form(view_only_request, obj, True)
+        self.assertNotIn("value_json", form_class.base_fields)
 
     def test_fieldsets(self):
         ma = SettingAdmin(model=Setting, admin_site=AdminSite())
