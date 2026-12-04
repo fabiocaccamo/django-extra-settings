@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.sites import NotRegistered
 from django.core.exceptions import ImproperlyConfigured
+from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from extra_settings.forms import SettingForm
@@ -97,8 +98,9 @@ class SettingAdmin(admin.ModelAdmin):
     def get_changelist_form(self, request, **kwargs):
         return SettingForm
 
-    def get_form(self, request, obj=None, change=False, **kwargs):
-        if apps.is_installed("django_json_widget"):
+    def get_form(self, request, obj=None, **kwargs):
+        overridden = models.JSONField in self.formfield_overrides
+        if apps.is_installed("django_json_widget") and not overridden:
             from django_json_widget.widgets import JSONEditorWidget
 
             widgets = {
@@ -106,7 +108,7 @@ class SettingAdmin(admin.ModelAdmin):
                 **(self.form._meta.widgets or {}),
             }
             kwargs.setdefault("widgets", widgets)
-        return super().get_form(request, obj, change, **kwargs)
+        return super().get_form(request, obj, **kwargs)
 
     def get_fieldsets(self, request, obj=None):
         if obj:

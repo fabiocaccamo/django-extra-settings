@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.admin.sites import AdminSite
+from django.db import models
 from django.test import TestCase
 from django_json_widget.widgets import JSONEditorWidget
 
@@ -63,23 +64,33 @@ class ExtraSettingsAdminTestCase(TestCase):
                 self.subTest(action=action),
                 self.modify_settings(INSTALLED_APPS={action: "django_json_widget"}),
             ):
-                form = ma.get_form(request, obj, True)(instance=obj)
+                form = ma.get_form(request, obj, change=True)(instance=obj)
                 self.assertIsInstance(form.fields["value_json"].widget, widget_class)
 
-    def test_change_form_json_widget_keeps_form_widgets(self):
+    def test_change_form_json_widget_keeps_custom_widgets(self):
         class CustomSettingForm(SettingForm):
             class Meta(SettingForm.Meta):
                 widgets = {"name": forms.Textarea, "value_json": forms.Textarea}
 
-        class CustomSettingAdmin(SettingAdmin):
+        class FormWidgetsSettingAdmin(SettingAdmin):
             form = CustomSettingForm
 
-        ma = CustomSettingAdmin(model=Setting, admin_site=AdminSite())
+        class FormfieldOverridesSettingAdmin(SettingAdmin):
+            formfield_overrides = {
+                models.CharField: {"widget": forms.Textarea},
+                models.JSONField: {"widget": forms.Textarea},
+            }
+
         obj = self._json_setting_obj
-        with self.modify_settings(INSTALLED_APPS={"append": "django_json_widget"}):
-            form = ma.get_form(request, obj)(instance=obj)
-        self.assertIsInstance(form.fields["name"].widget, forms.Textarea)
-        self.assertIsInstance(form.fields["value_json"].widget, forms.Textarea)
+        for admin_class in (FormWidgetsSettingAdmin, FormfieldOverridesSettingAdmin):
+            ma = admin_class(model=Setting, admin_site=AdminSite())
+            with (
+                self.subTest(admin_class=admin_class.__name__),
+                self.modify_settings(INSTALLED_APPS={"append": "django_json_widget"}),
+            ):
+                form = ma.get_form(request, obj, change=True)(instance=obj)
+                self.assertIsInstance(form.fields["name"].widget, forms.Textarea)
+                self.assertIsInstance(form.fields["value_json"].widget, forms.Textarea)
 
     def test_fieldsets(self):
         ma = SettingAdmin(model=Setting, admin_site=AdminSite())
