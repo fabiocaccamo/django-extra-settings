@@ -103,10 +103,8 @@ class SettingAdmin(admin.ModelAdmin):
         if apps.is_installed("django_json_widget") and not overridden:
             from django_json_widget.widgets import JSONEditorWidget
 
-            widgets = {
-                "value_json": JSONEditorWidget,
-                **(self.form._meta.widgets or {}),
-            }
+            form = kwargs.get("form", self.form)
+            widgets = {"value_json": JSONEditorWidget, **(form._meta.widgets or {})}
             kwargs.setdefault("widgets", widgets)
         return super().get_form(request, obj, change, **kwargs)
 

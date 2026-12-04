@@ -80,6 +80,11 @@ class ExtraSettingsAdminTestCase(TestCase):
         class FormWidgetsSettingAdmin(SettingAdmin):
             form = CustomSettingForm
 
+        class FormKwargSettingAdmin(SettingAdmin):
+            def get_form(self, request, obj=None, **kwargs):
+                kwargs["form"] = CustomSettingForm
+                return super().get_form(request, obj, **kwargs)
+
         class FormfieldOverridesSettingAdmin(SettingAdmin):
             formfield_overrides = {
                 models.CharField: {"widget": forms.Textarea},
@@ -87,7 +92,11 @@ class ExtraSettingsAdminTestCase(TestCase):
             }
 
         obj = self._json_setting_obj
-        for admin_class in (FormWidgetsSettingAdmin, FormfieldOverridesSettingAdmin):
+        for admin_class in (
+            FormWidgetsSettingAdmin,
+            FormKwargSettingAdmin,
+            FormfieldOverridesSettingAdmin,
+        ):
             ma = admin_class(model=Setting, admin_site=AdminSite())
             with (
                 self.subTest(admin_class=admin_class.__name__),
