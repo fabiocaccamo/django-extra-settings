@@ -130,6 +130,9 @@ register_extra_settings_admin(
 
 By default the `"extra_settings"` app has its own admin app group.
 
+#### JSON editor
+If [`django-json-widget`](https://github.com/jmrivas86/django-json-widget) is installed and `django_json_widget` is added to `settings.INSTALLED_APPS`, the value of `json` settings is edited with its JSON editor in the setting change form (the changelist keeps the plain textarea).
+
 
 
 ### Caching

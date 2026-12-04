@@ -1,3 +1,4 @@
+from django.apps import apps
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.sites import NotRegistered
@@ -95,6 +96,17 @@ class SettingAdmin(admin.ModelAdmin):
 
     def get_changelist_form(self, request, **kwargs):
         return SettingForm
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        if apps.is_installed("django_json_widget"):
+            from django_json_widget.widgets import JSONEditorWidget
+
+            widgets = {
+                "value_json": JSONEditorWidget,
+                **(self.form._meta.widgets or {}),
+            }
+            kwargs.setdefault("widgets", widgets)
+        return super().get_form(request, obj, change, **kwargs)
 
     def get_fieldsets(self, request, obj=None):
         if obj:
