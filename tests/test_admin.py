@@ -73,17 +73,24 @@ class ExtraSettingsAdminTestCase(TestCase):
                 self.assertIsInstance(form.fields["value_json"].widget, widget_class)
 
     def test_change_form_json_widget_keeps_custom_widgets(self):
+        custom_widgets = {"name": forms.Textarea, "value_json": forms.Textarea}
+
         class CustomSettingForm(SettingForm):
             class Meta(SettingForm.Meta):
-                widgets = {"name": forms.Textarea, "value_json": forms.Textarea}
+                widgets = custom_widgets
 
         class FormWidgetsSettingAdmin(SettingAdmin):
             form = CustomSettingForm
 
         class FormKwargSettingAdmin(SettingAdmin):
-            def get_form(self, request, obj=None, **kwargs):
+            def get_form(self, request, obj=None, change=False, **kwargs):
                 kwargs["form"] = CustomSettingForm
-                return super().get_form(request, obj, **kwargs)
+                return super().get_form(request, obj, change, **kwargs)
+
+        class WidgetsKwargSettingAdmin(SettingAdmin):
+            def get_form(self, request, obj=None, change=False, **kwargs):
+                kwargs["widgets"] = custom_widgets
+                return super().get_form(request, obj, change, **kwargs)
 
         class FormfieldOverridesSettingAdmin(SettingAdmin):
             formfield_overrides = {
@@ -95,6 +102,7 @@ class ExtraSettingsAdminTestCase(TestCase):
         for admin_class in (
             FormWidgetsSettingAdmin,
             FormKwargSettingAdmin,
+            WidgetsKwargSettingAdmin,
             FormfieldOverridesSettingAdmin,
         ):
             ma = admin_class(model=Setting, admin_site=AdminSite())
