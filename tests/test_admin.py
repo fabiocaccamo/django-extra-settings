@@ -73,14 +73,21 @@ class ExtraSettingsAdminTestCase(TestCase):
                 self.assertIsInstance(form.fields["value_json"].widget, widget_class)
 
     def test_change_form_json_widget_keeps_custom_widgets(self):
-        custom_widgets = {"name": forms.Textarea, "value_json": forms.Textarea}
+        custom_widgets = {"name": forms.Textarea, "value_json": forms.TextInput}
 
         class CustomSettingForm(SettingForm):
             class Meta(SettingForm.Meta):
                 widgets = custom_widgets
 
+        class NameWidgetSettingForm(SettingForm):
+            class Meta(SettingForm.Meta):
+                widgets = {"name": forms.Textarea}
+
         class FormWidgetsSettingAdmin(SettingAdmin):
             form = CustomSettingForm
+
+        class NameWidgetSettingAdmin(SettingAdmin):
+            form = NameWidgetSettingForm
 
         class FormKwargSettingAdmin(SettingAdmin):
             def get_form(self, request, obj=None, change=False, **kwargs):
@@ -95,15 +102,16 @@ class ExtraSettingsAdminTestCase(TestCase):
         class FormfieldOverridesSettingAdmin(SettingAdmin):
             formfield_overrides = {
                 models.CharField: {"widget": forms.Textarea},
-                models.JSONField: {"widget": forms.Textarea},
+                models.JSONField: {"widget": forms.TextInput},
             }
 
         obj = self._json_setting_obj
-        for admin_class in (
-            FormWidgetsSettingAdmin,
-            FormKwargSettingAdmin,
-            WidgetsKwargSettingAdmin,
-            FormfieldOverridesSettingAdmin,
+        for admin_class, value_json_widget in (
+            (FormWidgetsSettingAdmin, forms.TextInput),
+            (NameWidgetSettingAdmin, JSONEditorWidget),
+            (FormKwargSettingAdmin, forms.TextInput),
+            (WidgetsKwargSettingAdmin, forms.TextInput),
+            (FormfieldOverridesSettingAdmin, forms.TextInput),
         ):
             ma = admin_class(model=Setting, admin_site=AdminSite())
             with (
@@ -112,7 +120,9 @@ class ExtraSettingsAdminTestCase(TestCase):
             ):
                 form = ma.get_form(request, obj, change=True)(instance=obj)
                 self.assertIsInstance(form.fields["name"].widget, forms.Textarea)
-                self.assertIsInstance(form.fields["value_json"].widget, forms.Textarea)
+                self.assertIsInstance(
+                    form.fields["value_json"].widget, value_json_widget
+                )
 
     def test_change_form_json_widget_without_change_permission(self):
         view_only_request = MockRequest()
