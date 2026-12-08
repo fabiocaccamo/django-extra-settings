@@ -1,3 +1,6 @@
+from importlib.metadata import PackageNotFoundError
+from unittest.mock import patch
+
 from django import forms
 from django.contrib.admin.sites import AdminSite
 from django.db import models
@@ -68,6 +71,24 @@ class ExtraSettingsAdminTestCase(TestCase):
             with (
                 self.subTest(action=action),
                 self.modify_settings(INSTALLED_APPS={action: "django_json_widget"}),
+            ):
+                form = ma.get_form(request, obj, change=True)(instance=obj)
+                self.assertIsInstance(form.fields["value_json"].widget, widget_class)
+
+    def test_change_form_json_widget_minimum_version(self):
+        ma = SettingAdmin(model=Setting, admin_site=AdminSite())
+        obj = self._json_setting_obj
+        for installed_version, widget_class in (
+            ("1.1.1", forms.Textarea),
+            ("2.1.1", forms.Textarea),
+            ("2.2", JSONEditorWidget),
+            ("2.10.0", JSONEditorWidget),
+            (PackageNotFoundError("django-json-widget"), forms.Textarea),
+        ):
+            with (
+                self.subTest(installed_version=installed_version),
+                self.modify_settings(INSTALLED_APPS={"append": "django_json_widget"}),
+                patch("extra_settings.admin.version", side_effect=[installed_version]),
             ):
                 form = ma.get_form(request, obj, change=True)(instance=obj)
                 self.assertIsInstance(form.fields["value_json"].widget, widget_class)
