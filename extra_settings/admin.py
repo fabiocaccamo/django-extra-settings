@@ -1,8 +1,13 @@
+from importlib.metadata import PackageNotFoundError, version
+
+from django.apps import apps
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.sites import NotRegistered
 from django.core.exceptions import ImproperlyConfigured
+from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.utils.version import get_version_tuple
 
 from extra_settings.forms import SettingForm
 from extra_settings.models import Setting
@@ -53,6 +58,16 @@ class SettingNamePrefixFilter(admin.SimpleListFilter):
         return queryset
 
 
+def _json_widget_supported():
+    if not apps.is_installed("django_json_widget"):
+        return False
+    try:
+        installed_version = version("django-json-widget")
+    except PackageNotFoundError:
+        return False
+    return get_version_tuple(installed_version) >= (2, 2)
+
+
 class SettingAdmin(admin.ModelAdmin):
     form = SettingForm
     value_fields_names = (
@@ -95,6 +110,16 @@ class SettingAdmin(admin.ModelAdmin):
 
     def get_changelist_form(self, request, **kwargs):
         return SettingForm
+
+    def get_form(self, request, obj=None, change=False, **kwargs):
+        overridden = models.JSONField in self.formfield_overrides
+        if _json_widget_supported() and not overridden:
+            from django_json_widget.widgets import JSONEditorWidget
+
+            form = kwargs.get("form", self.form)
+            widgets = {"value_json": JSONEditorWidget, **(form._meta.widgets or {})}
+            kwargs.setdefault("widgets", widgets)
+        return super().get_form(request, obj, change, **kwargs)
 
     def get_fieldsets(self, request, obj=None):
         if obj:
