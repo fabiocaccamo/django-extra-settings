@@ -21,6 +21,12 @@ if not hasattr(settings, "EXTRA_SETTINGS_FILE_UPLOAD_TO"):
 if not hasattr(settings, "EXTRA_SETTINGS_IMAGE_UPLOAD_TO"):
     settings.EXTRA_SETTINGS_IMAGE_UPLOAD_TO = "images"
 
+if not hasattr(settings, "EXTRA_SETTINGS_SEARCH_DESCRIPTION"):
+    settings.EXTRA_SETTINGS_SEARCH_DESCRIPTION = False
+
+if not hasattr(settings, "EXTRA_SETTINGS_SHOW_GROUPS"):
+    settings.EXTRA_SETTINGS_SHOW_GROUPS = False
+
 if not hasattr(settings, "EXTRA_SETTINGS_SHOW_NAME_PREFIX_LIST_FILTER"):
     settings.EXTRA_SETTINGS_SHOW_NAME_PREFIX_LIST_FILTER = False
 

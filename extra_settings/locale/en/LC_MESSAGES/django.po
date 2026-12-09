@@ -22,6 +22,14 @@ msgstr ""
 msgid "Name Prefix"
 msgstr ""
 
+#: extra_settings/admin.py
+msgid "Group"
+msgstr ""
+
+#: extra_settings/admin.py
+msgid "No group"
+msgstr ""
+
 #: extra_settings/models.py
 msgid "Name"
 msgstr ""

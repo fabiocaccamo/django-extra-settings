@@ -47,11 +47,13 @@ from extra_settings.choices import SettingType
 
 # a list of settings that will be available by default, each item must contain "name", "type" and "value".
 # check the #types section to see all the supported settings types.
+# an item can also contain a "group", used by the admin when EXTRA_SETTINGS_SHOW_GROUPS is True.
 EXTRA_SETTINGS_DEFAULTS = [
     {
         "name": "SETTING_NAME",
         "type": SettingType.STRING,
         "value": "Hello World",
+        "group": "Greetings",
     },
     # ...
 ]
@@ -76,6 +78,17 @@ EXTRA_SETTINGS_FILE_UPLOAD_TO = "files"
 ```python
 # the upload_to path value of settings of type 'image'
 EXTRA_SETTINGS_IMAGE_UPLOAD_TO = "images"
+```
+
+```python
+# if True, the admin changelist search will also match settings descriptions
+EXTRA_SETTINGS_SEARCH_DESCRIPTION = False
+```
+
+```python
+# if True, a sortable group column and a group list filter will be shown in the admin changelist,
+# using the "group" of the EXTRA_SETTINGS_DEFAULTS items (settings without it are listed as "No group")
+EXTRA_SETTINGS_SHOW_GROUPS = False
 ```
 
 ```python

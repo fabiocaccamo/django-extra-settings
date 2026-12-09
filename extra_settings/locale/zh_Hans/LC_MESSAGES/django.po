@@ -22,6 +22,14 @@ msgstr ""
 msgid "Name Prefix"
 msgstr "字段前缀"
 
+#: extra_settings/admin.py
+msgid "Group"
+msgstr "分组"
+
+#: extra_settings/admin.py
+msgid "No group"
+msgstr "未分组"
+
 #: models.py:145
 msgid "Name"
 msgstr "字段"
